@@ -1,127 +1,76 @@
 # RBW Service Checker
 
-Made by Joel, for Ranked Bedwars ScreenShare Management.
+Made by Joel, for Ranked Bedwars players.
 
-Shows whether the Windows services that forensic tools rely on are running, looks for signs that they were stopped or changed, and can turn them back on. Works on Windows 10 and 11 with the built-in Windows PowerShell 5.1.
+**Not sure if your Windows services are on? Run this before you play Ranked Bedwars.**
 
-> **A stopped or restarted service is a lead, not proof.** Optimizers, "debloated" Windows installs, crashes, updates and Windows itself also stop or restart services. Always compare the times with the moment of the freeze/SS request (Art. 92 Type I) before you call it a bypass attempt.
+Ranked Bedwars can ban you for "Disabled Services" (Article 8 of the SS Charter), even if an optimizer turned them off without you knowing. This tool shows which services are on or off, and opens a small window where you can turn them on with one click.
 
-## Start it
+> **Do not run this tool when you are frozen or a screenshare has been requested.** Starting services at that moment can look like a bypass attempt. Leave everything as it is and tell the screensharer.
 
-Only with the suspect's consent. Open a **new** PowerShell or Command Prompt window, because the tool clears the window it starts in. Then run this command. It also works in the Win+R box:
+## How to use it
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/J4CK4L32124/RBW-Service-Checker/main/RBWServiceChecker.ps1 | iex"
-```
+1. Open PowerShell or Command Prompt and paste this:
 
-If you see `'irm' is not recognized`, only the short form `irm ... | iex` was pasted into Command Prompt. Use the full command above.
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/J4CK4L32124/RBW-Service-Checker/main/RBWServiceChecker.ps1 | iex"
+   ```
 
-Or download `RBWServiceChecker.ps1`, right-click it and choose **Run with PowerShell**.
+2. Click **Yes** when Windows asks for administrator rights. They are needed to turn services on.
+3. The terminal shows a list of your services. Then a window opens with the same list.
+4. Click **Enable** next to a service that is off, or **Enable all** to turn on everything at once.
+5. Click **OK** to confirm.
+6. Restart your PC and run the tool once more, to make sure the services stay on.
 
-Windows asks for administrator rights. The suspect may have to click **Yes**, because AnyDesk and RustDesk often cannot show or control that prompt.
+If a service turns itself off again, an optimizer or a modified Windows is probably doing that. If you can't fix it, open a ticket before you play.
 
-A red "not recognized" line can flash by just before the window clears. That is harmless: it is the file's byte order mark, see "Editing the script".
-
-## During a screenshare
-
-1. Note the time of the freeze/SS request.
-2. Start the tool. The terminal shows every service with a check, a `!` or a cross, with a color legend below the list. The blinking snake eye is only decoration; it is left out when the terminal is too small. Then the window opens. Nothing is changed at this point.
-3. The window opens in a simple view: the exact service name, what it is for, On or Off, and an **Enable** button. Click **Details** for the start times, the **Finding** column and the **Event log** tab.
-4. Click **Export report** and post the SHA-256 in the ticket straight away.
-5. Only then turn services back on: **Enable** in the row of one service, **Enable all**, or **Enable selected** in the detailed view. The original state is saved again automatically first. If it cannot be saved, nothing is changed.
-6. Click **Export report** again, so the changes are recorded too.
-
-Do not reboot the PC during the screenshare. A reboot resets all start times.
-
-## Colors
+## What the colors mean
 
 | Color | Meaning |
 |---|---|
-| Green | Running, with a normal start type |
-| Orange (yellow `!` in the terminal) | Running, but started more than 10 minutes after boot, or its start type was changed. Also used when access was denied |
-| Red | Stopped, disabled or missing |
-| Blue | Extra check that Article 8 does not name. The symbol or the text shows whether it is on |
+| Green | On |
+| Red | Off or missing. Turn it on before you play |
+| Orange (yellow in the terminal) | On, but it was started later than normal or its settings were changed. This is normal right after you enable a service |
+| Blue | Extra service that Article 8 does not name |
 
-**Do not ban for "Disabled Services" because of a blue service alone.** Blue services only give extra clues.
+## Which services it checks
 
-Good to know:
+| Service | What it is |
+|---|---|
+| SysMain | Program launch history |
+| PcaSvc | Program compatibility records |
+| DPS | Windows diagnostics |
+| EventLog | Windows event log |
+| Appinfo | Admin permission prompts |
+| bam | Background app activity |
+| DusmSvc | Network data usage |
+| WSearch | Windows search index |
+| Schedule | Scheduled tasks |
+| DiagTrack (extra) | Windows usage data |
+| CDPSvc (extra) | Connected devices |
+| Dnscache (extra) | Website address cache |
 
-- **"not started since boot"** means the service was already off when Windows started. It was *not* stopped after the freeze.
-- **"did run since boot, then stopped"** means it stopped at some point in this Windows session. Look for the time in the event log.
-- **Appinfo** starts when it is needed, so a late start is normal and stays green. This tool's own administrator prompt can start it.
-- **bam** is a kernel driver and has no process, so it has no start time.
-- **"shares its process"** means the start time belongs to a group of services, not only to this one.
-- Services you turn on with the tool become **orange**, not green (blue ones stay blue). They really were started after boot.
-- With Windows Fast Startup, "shut down" does not count as a reboot, so the boot time can be days old.
+**Not checked:** `CDPUserSvc` and `DAM`. Article 8 names these too, but this tool does not check them yet.
 
-## What it checks
+All green means these services are running normally. It does not guarantee that you pass a screenshare.
 
-| Service | Normal start type | Why it matters |
-|---|---|---|
-| SysMain | Automatic | Prefetch: which programs ran, when and how often |
-| PcaSvc | Automatic (Delayed), Manual on some builds | Traces of executed programs |
-| DPS | Automatic | Diagnostics, including SRUM app and network usage |
-| EventLog | Automatic | Records service changes and cleared logs |
-| Appinfo | Manual | Handles administrator prompts |
-| bam | System (driver) | Program paths and last run time per user |
-| DiagTrack (blue) | Automatic | Diagnostic data can hold program traces |
-| DusmSvc | Automatic | Network usage per application |
-| CDPSvc (blue) | Automatic (Delayed) | Related to the activity history (ActivitiesCache.db) |
-| WSearch | Automatic (Delayed) | The index can still list moved or deleted files |
-| Dnscache (blue) | Automatic | Recently contacted domains; a restart empties the cache |
-| Schedule | Automatic | Scheduled tasks can start or clean up cheats |
+## Is it safe?
 
-Event log entries, since the last boot or the last 7 days, whichever is longer:
+- It only looks at your services until you click an enable button and confirm.
+- It never turns a service off, clears a log or uploads anything.
+- Before it changes something, it saves a report of the old state in a folder on your Desktop. The report contains your PC name and Windows account name, so don't post it in public.
+- The code is public, so you can read it before you run it.
 
-| Event | Meaning | Shows who did it? |
-|---|---|---|
-| 7036 | Service stopped or started | No, Windows does not record it |
-| 7040 | Start type changed | Yes |
-| 7045 | New service or driver installed (all services) | Yes |
-| 104 / 1102 | A log was cleared / the Security log was cleared | Yes |
+## Problems
 
-Some Windows builds do not log 7036 at all. The tool says so when it finds none. In that case, no stop events does **not** mean that nothing was stopped. Many 7045 entries are normal: programs such as MSI Center install their driver again at every boot.
+- **`'irm' is not recognized`**: you pasted only a part of the command into Command Prompt. Copy the whole line above.
+- **A red line flashes by at the start**: this is harmless.
+- **"Access denied" on a service**: Windows protects some services, even from administrators.
+- **"Missing"**: the service was removed, or your Windows version does not have it.
 
-## Reports
+## For developers
 
-Reports go to a folder `RBW-SS_<PC>_<time>` on the Desktop, or in another place you pick. Each report has three files:
-
-- `.txt` to read. It also contains the hash of the `.json`.
-- `.json` with the same data for other tools.
-- `.sha256` with the hashes of both.
-
-The hash only proves that a report was not edited **after** you posted the hash, so post it during the screenshare. Reports contain the PC name and Windows account name. Do not post them in public channels.
-
-## What the tool does to the PC
-
-- It changes nothing until you click an enable button and confirm.
-- It never stops or disables a service, clears a log or uploads anything. The only download is the `irm` command itself.
-- Enabling sets the start type to the Windows default and starts the service. Windows may also start other services that it depends on.
-- With `irm`, a temporary copy of the script is needed for the administrator prompt. It deletes itself.
-- Running it leaves normal traces of its own (PowerShell, the administrator prompt, 7040 events). The report shows when the tool started, so you can tell them apart.
-- The ExecutionPolicy is only set for the tool's own process.
-
-Windows can refuse to change protected services such as Dnscache, even for an administrator. The tool then shows "Access denied".
-
-## Host it on GitHub
-
-1. Create a **public** repository and upload `RBWServiceChecker.ps1` and `README.md` with **Add file > Upload files**. Do not paste the script into the web editor, because that can remove the BOM.
-2. Open the script on GitHub, click **Raw** and copy the address.
-3. For a copy on another account, change the account and repository name in the command above.
-
-Whoever controls the repository can run code as administrator on every suspect's PC. Turn on two-factor authentication and limit who can push. It is safer to give screensharers a link to one exact version. On GitHub, press `y` while viewing the script and then click **Raw**. The link then contains a commit ID instead of `main` and can never change:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/J4CK4L32124/RBW-Service-Checker/<COMMIT>/RBWServiceChecker.ps1 | iex"
-```
-
-Do not host it as a release download: those are served as a binary file, and `irm` may then not read it as text.
-
-## Editing the script
-
-- The service list and settings are at the top of the file.
-- Save it as **UTF-8 with BOM** and keep the **first line empty**. With `irm | iex` the BOM sticks to the first line. The empty line takes the error, so the script still works.
-- Run the developer checks after every edit. They do not change any service:
+The service list and settings are at the top of `RBWServiceChecker.ps1`. Save the file as UTF-8 with BOM and keep its first line empty, or `irm | iex` breaks. Run the checks after every edit. They do not change any service:
 
 ```powershell
 powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-RBWServiceChecker.ps1
