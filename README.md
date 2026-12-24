@@ -8,11 +8,13 @@ Shows whether the Windows services that forensic tools rely on are running, look
 
 ## Start it
 
-Only with the suspect's consent. Open a **new** PowerShell window, because the tool clears the window it starts in. Then run:
+Only with the suspect's consent. Open a **new** PowerShell or Command Prompt window, because the tool clears the window it starts in. Then run this command. It also works in the Win+R box:
 
 ```powershell
-irm https://raw.githubusercontent.com/J4CK4L32124/RBW-Service-Checker/main/RBWServiceChecker.ps1 | iex
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/J4CK4L32124/RBW-Service-Checker/main/RBWServiceChecker.ps1 | iex"
 ```
+
+If you see `'irm' is not recognized`, only the short form `irm ... | iex` was pasted into Command Prompt. Use the full command above.
 
 Or download `RBWServiceChecker.ps1`, right-click it and choose **Run with PowerShell**.
 
@@ -110,7 +112,7 @@ Windows can refuse to change protected services such as Dnscache, even for an ad
 Whoever controls the repository can run code as administrator on every suspect's PC. Turn on two-factor authentication and limit who can push. It is safer to give screensharers a link to one exact version. On GitHub, press `y` while viewing the script and then click **Raw**. The link then contains a commit ID instead of `main` and can never change:
 
 ```powershell
-irm https://raw.githubusercontent.com/J4CK4L32124/RBW-Service-Checker/<COMMIT>/RBWServiceChecker.ps1 | iex
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/J4CK4L32124/RBW-Service-Checker/<COMMIT>/RBWServiceChecker.ps1 | iex"
 ```
 
 Do not host it as a release download: those are served as a binary file, and `irm` may then not read it as text.
